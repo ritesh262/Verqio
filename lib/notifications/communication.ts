@@ -179,6 +179,13 @@ export async function dispatchProjectReviewCommunication(
         freelancerEmail: payload.freelancerEmail,
         projectUrl: payload.projectUrl,
         scopeUrl: payload.projectUrl,
+        appUrl: (() => {
+          try {
+            return new URL(payload.projectUrl).origin;
+          } catch {
+            return undefined;
+          }
+        })(),
       },
     });
 

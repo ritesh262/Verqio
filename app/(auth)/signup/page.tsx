@@ -36,10 +36,12 @@ export default function SignupPage() {
 
     try {
       setLoading(true);
+      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://verqio1.vercel.app';
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
+          emailRedirectTo: `${origin}/auth/callback?next=/dashboard`,
           data: {
             full_name: name.trim(),
             currency,

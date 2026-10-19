@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { type EmailOtpType } from '@supabase/supabase-js';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getBaseUrlFromRequest } from '@/lib/url';
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
@@ -9,6 +10,8 @@ export async function GET(request: NextRequest) {
   const type = requestUrl.searchParams.get('type') as EmailOtpType | null;
   const rawNext = requestUrl.searchParams.get('next') || '/dashboard';
   const errorDescription = requestUrl.searchParams.get('error_description');
+
+  const origin = getBaseUrlFromRequest(request);
 
   // Prevent open redirect vulnerabilities
   let next = rawNext;
@@ -20,7 +23,7 @@ export async function GET(request: NextRequest) {
   if (errorDescription) {
     console.error('Auth callback error description:', errorDescription);
     return NextResponse.redirect(
-      new URL(`/login?error=${encodeURIComponent(errorDescription)}`, request.url)
+      new URL(`/login?error=${encodeURIComponent(errorDescription)}`, origin)
     );
   }
 
@@ -29,11 +32,11 @@ export async function GET(request: NextRequest) {
     const supabase = await createServerSupabaseClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(new URL(next, request.url));
+      return NextResponse.redirect(new URL(next, origin));
     }
     console.error('Code exchange error:', error);
     return NextResponse.redirect(
-      new URL(`/login?error=${encodeURIComponent(error.message || 'Authentication exchange failed')}`, request.url)
+      new URL(`/login?error=${encodeURIComponent(error.message || 'Authentication exchange failed')}`, origin)
     );
   }
 
@@ -42,7 +45,7 @@ export async function GET(request: NextRequest) {
     const supabase = await createServerSupabaseClient();
     const { error } = await supabase.auth.verifyOtp({ token_hash, type });
     if (!error) {
-      return NextResponse.redirect(new URL(next, request.url));
+      return NextResponse.redirect(new URL(next, origin));
     }
     console.error('Token hash OTP verification error:', error);
     return NextResponse.redirect(
@@ -50,11 +53,11 @@ export async function GET(request: NextRequest) {
         type === 'recovery'
           ? `/forgot-password?error=${encodeURIComponent(error.message || 'Reset link expired or invalid')}`
           : `/login?error=${encodeURIComponent(error.message || 'Verification link expired')}`,
-        request.url
+        origin
       )
     );
   }
 
   // Fallback if no valid code or token_hash was provided
-  return NextResponse.redirect(new URL(`/login?error=invalid_auth_link`, request.url));
+  return NextResponse.redirect(new URL(`/login?error=invalid_auth_link`, origin));
 }

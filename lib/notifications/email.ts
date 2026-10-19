@@ -207,7 +207,18 @@ export async function sendActivityEmailNotification(
   }
 
   // 4. Render Branded Email Template
-  const appUrl = (metadata as any)?.appUrl || (metadata as any)?.baseUrl || getBaseUrlFromRequest();
+  let derivedAppUrl = (metadata as any)?.appUrl || (metadata as any)?.baseUrl;
+  if (!derivedAppUrl && (metadata.projectUrl || metadata.scopeUrl)) {
+    try {
+      const u = new URL(metadata.projectUrl || metadata.scopeUrl);
+      if (u.origin && u.origin !== 'null' && (!u.origin.includes('localhost') || process.env.NODE_ENV !== 'production')) {
+        derivedAppUrl = u.origin;
+      }
+    } catch {
+      // Fall through
+    }
+  }
+  const appUrl = (derivedAppUrl || getBaseUrlFromRequest()).replace(/\/+$/, '');
   const projectUrl = `${appUrl}/projects/${project?.id || projectId}`;
   const rawShareToken = project?.share_token || metadata.share_token || metadata.shareToken;
   const publicScopeUrl = rawShareToken ? `${appUrl}/scope/${rawShareToken}` : (metadata.projectUrl || metadata.scopeUrl || `${appUrl}/scope/${projectId}`);

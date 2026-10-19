@@ -13,6 +13,8 @@ import { ToastProvider } from '@/components/ToastContext';
 import { CurrencyProvider } from '@/components/CurrencyContext';
 import { NotificationProvider } from '@/components/NotificationContext';
 
+import { getBaseUrlFromRequest } from '@/lib/url';
+
 const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
   },
   description:
     'Verqio is a freelance project management and protection platform. Define your deliverables, get client approval, and manage changes seamlessly.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  metadataBase: new URL(getBaseUrlFromRequest()),
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
