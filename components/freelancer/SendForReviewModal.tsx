@@ -7,7 +7,10 @@ import { useToast } from '@/components/ToastContext';
 import { copyToClipboard } from '@/lib/clipboard';
 import type { CommunicationChannelStatus } from '@/lib/notifications/communication';
 
+import { getBaseUrlFromRequest } from '@/lib/url';
+
 interface SendForReviewModalProps {
+
   isOpen: boolean;
   onClose: () => void;
   projectName: string;
@@ -49,9 +52,7 @@ export function SendForReviewModal({
 
   if (!isOpen) return null;
 
-  const projectUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/scope/${shareToken}`
-    : `https://verqio.com/scope/${shareToken}`;
+  const projectUrl = `${getBaseUrlFromRequest()}/scope/${shareToken}`;
 
   const handleCopyLink = async () => {
     const success = await copyToClipboard(projectUrl);

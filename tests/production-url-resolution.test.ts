@@ -148,4 +148,43 @@ describe('VERQIO — Production URL & Environment Fallback Resolution', () => {
     expect(sentEmail.html).toContain('https://verqio1.vercel.app/scope/sc_custom_token');
     expect(sentEmail.html).not.toContain('localhost:3000');
   });
+
+  it('11. Rejects localhost in request Host header when running in production', () => {
+    (process.env as any).NODE_ENV = 'production';
+    const req = new NextRequest('http://localhost:3000/api/projects', {
+      headers: {
+        host: 'localhost:3000',
+      },
+    });
+    const baseUrl = getBaseUrlFromRequest(req);
+    expect(baseUrl).toBe(CANONICAL_PRODUCTION_ORIGIN);
+    expect(baseUrl).not.toContain('localhost');
+  });
+
+  it('12. Rejects localhost in nextUrl when running in production', () => {
+    (process.env as any).NODE_ENV = 'production';
+    const req = {
+      nextUrl: new URL('http://localhost:3000/api/projects'),
+    } as any;
+    const baseUrl = getBaseUrlFromRequest(req);
+    expect(baseUrl).toBe(CANONICAL_PRODUCTION_ORIGIN);
+    expect(baseUrl).not.toContain('localhost');
+  });
+
+  it('13. Rejects null window.location.origin in production and falls back to canonical origin', () => {
+    (process.env as any).NODE_ENV = 'production';
+    (globalThis as any).window = { location: { origin: 'null' } };
+    const baseUrl = getBaseUrlFromRequest();
+    delete (globalThis as any).window;
+    expect(baseUrl).toBe(CANONICAL_PRODUCTION_ORIGIN);
+  });
+
+  it('14. Resolves window.location.origin correctly in client browser context', () => {
+    (process.env as any).NODE_ENV = 'production';
+    (globalThis as any).window = { location: { origin: 'https://verqio1.vercel.app' } };
+    const baseUrl = getBaseUrlFromRequest();
+    delete (globalThis as any).window;
+    expect(baseUrl).toBe('https://verqio1.vercel.app');
+  });
 });
+

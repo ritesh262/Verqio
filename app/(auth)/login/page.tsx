@@ -9,6 +9,7 @@ import { useToast } from '@/components/ToastContext';
 import { Button, Input, Card } from '@/components/ui';
 import { VerqioWordmark } from '@/components/Logo';
 import { PageTitle } from '@/components/PageTitle';
+import { getBaseUrlFromRequest } from '@/lib/url';
 
 function LoginForm() {
   const router = useRouter();
@@ -56,7 +57,7 @@ function LoginForm() {
   const handleGoogleLogin = async () => {
     try {
       setGoogleLoading(true);
-      const origin = window.location.origin;
+      const origin = getBaseUrlFromRequest();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {

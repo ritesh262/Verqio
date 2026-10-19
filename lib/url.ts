@@ -16,6 +16,11 @@ export const CANONICAL_PRODUCTION_ORIGIN = 'https://verqio1.vercel.app';
 export function getBaseUrlFromRequest(
   req?: NextRequest | Request | { headers: Headers | { get: (name: string) => string | null } }
 ): string {
+  const isProduction =
+    process.env.NODE_ENV === 'production' ||
+    process.env.VERCEL === '1' ||
+    process.env.VERCEL_ENV === 'production';
+
   // 1. Resolve from incoming request headers
   if (req) {
     if ('headers' in req && req.headers) {
@@ -25,25 +30,33 @@ export function getBaseUrlFromRequest(
       const host = (forwardedHost || hostHeader || '').trim();
 
       if (host) {
-        const forwardedProto = headers.get('x-forwarded-proto');
         const isLocalOrIp =
           host.includes('localhost') ||
           host.includes('127.0.0.1') ||
           /^\d+\.\d+\.\d+\.\d+(:\d+)?$/.test(host) ||
           host.includes('.local');
 
-        const protocol = forwardedProto || (isLocalOrIp ? 'http' : 'https');
-        return `${protocol}://${host}`.replace(/\/+$/, '');
+        if (!isProduction || !isLocalOrIp) {
+          const forwardedProto = headers.get('x-forwarded-proto');
+          const protocol = forwardedProto || (isLocalOrIp ? 'http' : 'https');
+          return `${protocol}://${host}`.replace(/\/+$/, '');
+        }
       }
     }
     if ('nextUrl' in req && req.nextUrl?.origin && req.nextUrl.origin !== 'null') {
-      return req.nextUrl.origin.replace(/\/+$/, '');
+      const origin = req.nextUrl.origin.replace(/\/+$/, '');
+      if (!isProduction || (!origin.includes('localhost') && !origin.includes('127.0.0.1'))) {
+        return origin;
+      }
     }
     if ('url' in req && typeof (req as any).url === 'string' && (req as any).url.startsWith('http')) {
       try {
         const u = new URL((req as any).url);
         if (u.origin && u.origin !== 'null') {
-          return u.origin.replace(/\/+$/, '');
+          const origin = u.origin.replace(/\/+$/, '');
+          if (!isProduction || (!origin.includes('localhost') && !origin.includes('127.0.0.1'))) {
+            return origin;
+          }
         }
       } catch {
         // Fall through
@@ -53,13 +66,11 @@ export function getBaseUrlFromRequest(
 
   // 2. Client-side browser context
   if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin.replace(/\/+$/, '');
+    const origin = window.location.origin.replace(/\/+$/, '');
+    if (origin && origin !== 'null') {
+      return origin;
+    }
   }
-
-  const isProduction =
-    process.env.NODE_ENV === 'production' ||
-    process.env.VERCEL === '1' ||
-    process.env.VERCEL_ENV === 'production';
 
   // 3. Explicitly configured application URL
   const rawAppUrl = (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || '').trim();

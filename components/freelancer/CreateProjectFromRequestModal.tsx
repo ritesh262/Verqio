@@ -29,6 +29,7 @@ import { StoredProjectRequest } from '@/lib/project-requests/store';
 import { useToast } from '@/components/ToastContext';
 import { CURRENCIES_LIST, getCurrencySymbol, formatCurrencyLabel } from '@/lib/currency';
 import { copyToClipboard } from '@/lib/clipboard';
+import { getBaseUrlFromRequest } from '@/lib/url';
 import { CustomSelect, CustomSelectOption, PriorityBadge } from '@/components/ui';
 import { getTodayDateString, isDateInPast } from '@/lib/date';
 
@@ -274,9 +275,7 @@ export function CreateProjectFromRequestModal({
   };
 
   const handleCopyLink = async (shareToken: string) => {
-    const url = typeof window !== 'undefined'
-      ? `${window.location.origin}/scope/${shareToken}`
-      : `https://verqio.com/scope/${shareToken}`;
+    const url = `${getBaseUrlFromRequest()}/scope/${shareToken}`;
     const success = await copyToClipboard(url);
     if (success) {
       setCopied(true);
@@ -695,11 +694,7 @@ export function CreateProjectFromRequestModal({
                   <input
                     type="text"
                     readOnly
-                    value={
-                      typeof window !== 'undefined'
-                        ? `${window.location.origin}/scope/${createdProject.share_token}`
-                        : `https://verqio.com/scope/${createdProject.share_token}`
-                    }
+                    value={`${getBaseUrlFromRequest()}/scope/${createdProject.share_token}`}
                     style={{
                       flex: 1,
                       height: '38px',

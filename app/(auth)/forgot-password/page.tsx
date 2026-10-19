@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/components/ToastContext';
 import { VerqioWordmark } from '@/components/Logo';
 import { PageTitle } from '@/components/PageTitle';
+import { getBaseUrlFromRequest } from '@/lib/url';
 
 export default function ForgotPasswordPage() {
   const { showToast } = useToast();
@@ -25,7 +26,7 @@ export default function ForgotPasswordPage() {
 
     try {
       setLoading(true);
-      const origin = window.location.origin;
+      const origin = getBaseUrlFromRequest();
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${origin}/auth/callback?next=/update-password`,
       });

@@ -9,6 +9,7 @@ import { useToast } from '@/components/ToastContext';
 import { Button, Input, Select, Card } from '@/components/ui';
 import { VerqioWordmark } from '@/components/Logo';
 import { PageTitle } from '@/components/PageTitle';
+import { getBaseUrlFromRequest } from '@/lib/url';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function SignupPage() {
 
     try {
       setLoading(true);
-      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://verqio1.vercel.app';
+      const origin = getBaseUrlFromRequest();
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
@@ -72,7 +73,7 @@ export default function SignupPage() {
   const handleGoogleSignup = async () => {
     try {
       setGoogleLoading(true);
-      const origin = window.location.origin;
+      const origin = getBaseUrlFromRequest();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {

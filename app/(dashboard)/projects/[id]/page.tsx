@@ -40,6 +40,7 @@ import { createClient } from '@/lib/supabase/client';
 import { SUPPORTED_CURRENCIES, SupportedCurrency } from '@/lib/currency';
 import { formatDateDisplay } from '@/lib/date';
 import { copyToClipboard } from '@/lib/clipboard';
+import { getBaseUrlFromRequest } from '@/lib/url';
 import { broadcastSync, REALTIME_SYNC_EVENT } from '@/lib/realtime/sync';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { Badge, PriorityBadge } from '@/components/ui';
@@ -389,7 +390,7 @@ function ProjectDetailContent({ id }: { id: string }) {
 
   const copyShareLink = async () => {
     if (!project) return;
-    const url = `${window.location.origin}/scope/${project.share_token}`;
+    const url = `${getBaseUrlFromRequest()}/scope/${project.share_token}`;
     const success = await copyToClipboard(url);
     if (success) {
       showToast('Client link copied to clipboard!', 'success');
@@ -512,7 +513,7 @@ function ProjectDetailContent({ id }: { id: string }) {
   const completedDateFormatted = project.completed_at
     ? formatDateDisplay(project.completed_at, 'long')
     : null;
-  const appUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  const appUrl = getBaseUrlFromRequest();
   const shareUrl = `${appUrl}/scope/${project.share_token}`;
 
   const crList = project.change_requests || [];
