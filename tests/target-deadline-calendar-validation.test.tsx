@@ -257,7 +257,7 @@ describe('Verqio — Target Deadline Calendar Picker & Global Date Validation', 
 
       const html = renderToStaticMarkup(
         <ToastProvider>
-          <ReviseScopeModal isOpen={true} onClose={vi.fn()} project={mockProject} />
+          <ReviseScopeModal isOpen={true} onClose={vi.fn()} onSuccess={vi.fn()} project={mockProject} />
         </ToastProvider>
       );
 

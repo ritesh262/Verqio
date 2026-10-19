@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import FinancePage from '@/app/(dashboard)/finance/page';
 import { FinanceModal } from '@/components/finance/FinanceModal';
+import { ProjectFinanceRecord } from '@/lib/financials';
 
 // Mock Next.js navigation and contexts
 vi.mock('next/navigation', () => ({
@@ -36,13 +37,15 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 
-const mockProjects = [
+const mockProjects: ProjectFinanceRecord[] = [
   {
     id: 'proj-1',
     project_name: 'Website Redesign & CMS Integration',
     client_name: 'Acme Corp',
     currency: 'USD',
-    price: 30000,
+    status: 'active',
+    original_value: 30000,
+    approved_changes_total: 0,
     current_project_value: 30000,
     received_revenue: 10000,
     pending_payments: 20000,

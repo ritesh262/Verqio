@@ -122,17 +122,18 @@ export function Popover({
     }
   }, [open, closeOnClickOutside, setOpen, updatePosition]);
 
+  const childElement = children as React.ReactElement<React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<any> }>;
   const child = React.isValidElement(children)
-    ? React.cloneElement(children as React.ReactElement<any>, {
+    ? React.cloneElement(childElement, {
         ref: (node: HTMLElement | null) => {
           triggerRef.current = node;
           const { ref } = children as any;
           if (typeof ref === 'function') ref(node);
           else if (ref && typeof ref === 'object') ref.current = node;
         },
-        onClick: (e: React.MouseEvent) => {
+        onClick: (e: React.MouseEvent<HTMLElement>) => {
           setOpen(!open);
-          children.props.onClick?.(e);
+          childElement.props.onClick?.(e);
         },
         'aria-expanded': open,
         'aria-haspopup': 'dialog',

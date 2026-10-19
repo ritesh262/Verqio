@@ -58,7 +58,7 @@ const mockRequest: StoredProjectRequest = {
   estimated_budget: 3500,
   currency: 'USD',
   additional_requirements: 'Must use TypeScript',
-  status: 'pending',
+  status: 'pending_review',
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };

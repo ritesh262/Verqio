@@ -95,29 +95,30 @@ export function Tooltip({
     }
   }, [isVisible, updatePosition]);
 
+  const childElement = children as React.ReactElement<React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<any> }>;
   const child = React.isValidElement(children)
-    ? React.cloneElement(children as React.ReactElement<any>, {
+    ? React.cloneElement(childElement, {
         ref: (node: HTMLElement | null) => {
           triggerRef.current = node;
           const { ref } = children as any;
           if (typeof ref === 'function') ref(node);
           else if (ref && typeof ref === 'object') ref.current = node;
         },
-        onMouseEnter: (e: React.MouseEvent) => {
+        onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
           showTooltip();
-          children.props.onMouseEnter?.(e);
+          childElement.props.onMouseEnter?.(e);
         },
-        onMouseLeave: (e: React.MouseEvent) => {
+        onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
           hideTooltip();
-          children.props.onMouseLeave?.(e);
+          childElement.props.onMouseLeave?.(e);
         },
-        onFocus: (e: React.FocusEvent) => {
+        onFocus: (e: React.FocusEvent<HTMLElement>) => {
           showTooltip();
-          children.props.onFocus?.(e);
+          childElement.props.onFocus?.(e);
         },
-        onBlur: (e: React.FocusEvent) => {
+        onBlur: (e: React.FocusEvent<HTMLElement>) => {
           hideTooltip();
-          children.props.onBlur?.(e);
+          childElement.props.onBlur?.(e);
         },
         'aria-describedby': isVisible ? tooltipId : undefined,
       })

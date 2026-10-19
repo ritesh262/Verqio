@@ -219,7 +219,6 @@ export function CreateChangeRequestModal({
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.375rem' }}>
                 <AttachmentButton
                   projectId={projectId}
-                  onFilesChange={() => {}}
                   variant="compact"
                 />
               </div>

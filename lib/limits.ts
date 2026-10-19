@@ -77,10 +77,6 @@ export function isProSubscription(sub: any): boolean {
     return false;
   }
 
-  if (status === 'unpaid' || status === 'incomplete_expired') {
-    return false;
-  }
-
   // Active / trialing / past_due pro subscription
   return true;
 }

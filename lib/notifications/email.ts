@@ -199,7 +199,7 @@ export async function sendActivityEmailNotification(
               },
               { onConflict: 'event_id' }
             )
-            .catch(() => {});
+            .then(undefined, () => {});
         }
         return { success: true, skipped: true, reason: 'preference_disabled' };
       }
@@ -443,7 +443,7 @@ export async function sendActivityEmailNotification(
           },
           { onConflict: 'event_id' }
         )
-        .catch(() => {});
+        .then(undefined, () => {});
     }
 
     return {
@@ -481,7 +481,7 @@ export async function sendActivityEmailNotification(
             },
             { onConflict: 'event_id' }
           )
-          .catch(() => {});
+          .then(undefined, () => {});
       }
 
       return { success: false, error: sendError.message };
@@ -503,7 +503,7 @@ export async function sendActivityEmailNotification(
           },
           { onConflict: 'event_id' }
         )
-        .catch(() => {});
+        .then(undefined, () => {});
     }
 
     return { success: true, resendId: resendData?.id };
@@ -525,7 +525,7 @@ export async function sendActivityEmailNotification(
           },
           { onConflict: 'event_id' }
         )
-        .catch(() => {});
+        .then(undefined, () => {});
     }
 
     return { success: false, error: err.message || 'Unexpected email error' };

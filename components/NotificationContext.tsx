@@ -319,13 +319,15 @@ export function NotificationProvider({
       .map((evt) => {
         const project = projectsMap.get(evt.project_id);
         const meta = evt.metadata || {};
+        const projectId = project?.id || evt.project_id || '';
+        const projectName = project?.project_name || meta.title || 'Project';
         const sym = getCurrencySymbol(project?.currency || meta.currency || 'USD');
         const reqNum = meta.request_number ? `#${meta.request_number}` : '';
         const clientName = meta.client_name || project?.client_name || 'Client';
 
         let title = 'Project Update';
-        let description = project ? `Activity recorded in ${project.project_name}.` : 'New notification.';
-        let targetUrl = project ? `/projects/${project.id}` : '/project-requests';
+        let description = project ? `Activity recorded in ${projectName}.` : 'New notification.';
+        let targetUrl = projectId ? `/projects/${projectId}` : '/project-requests';
         let themeClass: 'is-emerald' | 'is-amber' | 'is-rose' | 'is-sky' | 'is-neutral' = 'is-neutral';
         let isActionable = false;
 
@@ -340,8 +342,8 @@ export function NotificationProvider({
 
           case 'project_request_accepted':
             title = 'Project Request Accepted';
-            description = `Project request for "${meta.title || project?.project_name || 'Project'}" was accepted.`;
-            targetUrl = project ? `/projects/${project.id}` : `/project-requests`;
+            description = `Project request for "${meta.title || projectName}" was accepted.`;
+            targetUrl = projectId ? `/projects/${projectId}` : `/project-requests`;
             themeClass = 'is-emerald';
             break;
 
@@ -372,7 +374,7 @@ export function NotificationProvider({
             description = meta.title
               ? `The client submitted Change Request ${reqNum}: "${meta.title}".`
               : `The client submitted Change Request ${reqNum}.`;
-            targetUrl = `/projects/${project.id}?tab=changes`;
+            targetUrl = `/projects/${projectId}?tab=changes`;
             themeClass = 'is-amber';
             isActionable = true;
             break;
@@ -382,14 +384,14 @@ export function NotificationProvider({
             description = meta.additional_price
               ? `The client approved Change Request ${reqNum} (+${sym}${Number(meta.additional_price).toLocaleString()}).`
               : `The client approved Change Request ${reqNum}.`;
-            targetUrl = `/projects/${project.id}?tab=changes`;
+            targetUrl = `/projects/${projectId}?tab=changes`;
             themeClass = 'is-emerald';
             break;
 
           case 'change_request_declined':
             title = 'Change Request Declined';
             description = `The client declined Change Request ${reqNum}.`;
-            targetUrl = `/projects/${project.id}?tab=changes`;
+            targetUrl = `/projects/${projectId}?tab=changes`;
             themeClass = 'is-rose';
             break;
 
@@ -398,7 +400,7 @@ export function NotificationProvider({
             description = meta.message
               ? `The client requested a quote revision: "${meta.message}".`
               : `The client requested a revision on Change Request ${reqNum}.`;
-            targetUrl = `/projects/${project.id}?tab=changes`;
+            targetUrl = `/projects/${projectId}?tab=changes`;
             themeClass = 'is-amber';
             isActionable = true;
             break;
@@ -408,14 +410,14 @@ export function NotificationProvider({
             description = meta.additional_price
               ? `Quote dispatched for Change Request ${reqNum} (${sym}${Number(meta.additional_price).toLocaleString()}).`
               : `Quote dispatched for Change Request ${reqNum}.`;
-            targetUrl = `/projects/${project.id}?tab=changes`;
+            targetUrl = `/projects/${projectId}?tab=changes`;
             themeClass = 'is-sky';
             break;
 
           case 'scope_approved':
             title = 'Project Plan Approved';
             description = `${clientName} approved the project plan.`;
-            targetUrl = `/projects/${project.id}?tab=scope`;
+            targetUrl = `/projects/${projectId}?tab=scope`;
             themeClass = 'is-emerald';
             break;
 
@@ -424,7 +426,7 @@ export function NotificationProvider({
             description = meta.feedback
               ? `${clientName} requested adjustments: "${meta.feedback}".`
               : `${clientName} requested revisions to the project plan.`;
-            targetUrl = `/projects/${project.id}?tab=scope`;
+            targetUrl = `/projects/${projectId}?tab=scope`;
             themeClass = 'is-rose';
             isActionable = true;
             break;
@@ -432,36 +434,36 @@ export function NotificationProvider({
           case 'scope_viewed':
             title = 'Plan Viewed by Client';
             description = `${clientName} opened and reviewed the project workspace.`;
-            targetUrl = `/projects/${project.id}?tab=scope`;
+            targetUrl = `/projects/${projectId}?tab=scope`;
             themeClass = 'is-sky';
             break;
 
           case 'scope_sent':
             title = 'Project Plan Sent';
             description = `Project plan sent to ${clientName}.`;
-            targetUrl = `/projects/${project.id}?tab=scope`;
+            targetUrl = `/projects/${projectId}?tab=scope`;
             themeClass = 'is-sky';
             break;
 
           case 'project_created':
             title = 'Project Created';
-            description = `Project "${project.project_name}" created for ${clientName}.`;
-            targetUrl = `/projects/${project.id}`;
+            description = `Project "${projectName}" created for ${clientName}.`;
+            targetUrl = `/projects/${projectId}`;
             themeClass = 'is-neutral';
             break;
 
           case 'project_completed':
             title = 'Project Completed';
-            description = `Project "${project.project_name}" marked as completed.`;
-            targetUrl = `/projects/${project.id}`;
+            description = `Project "${projectName}" marked as completed.`;
+            targetUrl = `/projects/${projectId}`;
             themeClass = 'is-emerald';
             break;
 
           case 'payment_received':
             title = 'Payment Received';
             description = meta.amount
-              ? `Payment of ${sym}${Number(meta.received_amount || meta.amount).toLocaleString()} recorded for ${meta.description || project.project_name}.`
-              : `Payment recorded as received for ${project.project_name}.`;
+              ? `Payment of ${sym}${Number(meta.received_amount || meta.amount).toLocaleString()} recorded for ${meta.description || projectName}.`
+              : `Payment recorded as received for ${projectName}.`;
             targetUrl = `/finance?tab=payments`;
             themeClass = 'is-emerald';
             break;
@@ -469,8 +471,8 @@ export function NotificationProvider({
           case 'payment_scheduled':
             title = 'Payment Recorded (Pending)';
             description = meta.amount
-              ? `Recorded ${sym}${Number(meta.amount).toLocaleString()} pending payment for ${meta.description || project.project_name}.`
-              : `Pending payment scheduled for ${project.project_name}.`;
+              ? `Recorded ${sym}${Number(meta.amount).toLocaleString()} pending payment for ${meta.description || projectName}.`
+              : `Pending payment scheduled for ${projectName}.`;
             targetUrl = `/finance?tab=payments`;
             themeClass = 'is-amber';
             break;
@@ -479,15 +481,15 @@ export function NotificationProvider({
             title = 'Expense Logged';
             description = meta.amount
               ? `Logged ${sym}${Number(meta.amount).toLocaleString()} expense: "${meta.description || 'Project expense'}".`
-              : `Expense logged for ${project.project_name}.`;
+              : `Expense logged for ${projectName}.`;
             targetUrl = `/finance?tab=expenses`;
             themeClass = 'is-neutral';
             break;
 
           default:
             title = 'Project Activity';
-            description = `New update on ${project.project_name}.`;
-            targetUrl = `/projects/${project.id}`;
+            description = `New update on ${projectName}.`;
+            targetUrl = `/projects/${projectId}`;
             themeClass = 'is-neutral';
         }
 
@@ -500,7 +502,7 @@ export function NotificationProvider({
 
         let isResolvedByDomain = false;
 
-        if (project.status === 'completed') {
+        if (project?.status === 'completed') {
           isResolvedByDomain = true;
         } else if (evt.event_type === 'change_request_created') {
           // If the CR is no longer in pending_freelancer_review (e.g. sent, approved, declined), freelancer has handled it!
@@ -514,7 +516,7 @@ export function NotificationProvider({
           }
         } else if (evt.event_type === 'scope_declined') {
           // If project scope is no longer in scope_declined, freelancer has revised/resent/approved it!
-          if (project.scope_status && project.scope_status !== 'scope_declined') {
+          if (project?.scope_status && project.scope_status !== 'scope_declined') {
             isResolvedByDomain = true;
           }
         }
@@ -535,10 +537,10 @@ export function NotificationProvider({
 
         return {
           id: evt.id,
-          projectId: project.id,
-          projectName: project.project_name,
-          clientName: project.client_name,
-          currency: project.currency,
+          projectId: projectId,
+          projectName: projectName,
+          clientName: project?.client_name || clientName,
+          currency: project?.currency || meta.currency || 'USD',
           eventType: evt.event_type,
           actorType: evt.actor_type,
           title,

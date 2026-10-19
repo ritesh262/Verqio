@@ -16,9 +16,6 @@ describe('Component Reflow & Atomic Structure Regression Tests', () => {
         freelancerName="ritu"
         status="active"
         scopeStatus="scope_approved"
-        isLive={true}
-        refreshing={false}
-        onRefresh={() => {}}
       />
     );
 

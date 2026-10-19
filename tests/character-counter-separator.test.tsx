@@ -6,7 +6,7 @@ import { CreateProjectFromRequestModal } from '@/components/freelancer/CreatePro
 import { CreateProjectModal } from '@/components/CreateProjectModal';
 import { SupportView } from '@/components/support/SupportView';
 import { Textarea } from '@/components/ui/Textarea';
-import { ProjectRequest } from '@/types';
+import { StoredProjectRequest } from '@/lib/project-requests/store';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -19,9 +19,9 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/dashboard',
 }));
 
-const mockRequest: ProjectRequest = {
+const mockRequest: StoredProjectRequest = {
   id: 'req_test_counter_sep',
-  user_id: 'fl_usr_test',
+  freelancer_id: 'fl_usr_test',
   client_name: 'Alice Johnson',
   client_email: 'alice@example.com',
   title: 'E-Commerce Redesign',
@@ -30,8 +30,7 @@ const mockRequest: ProjectRequest = {
   estimated_budget: 5000,
   currency: 'USD',
   target_deadline: '2026-12-31',
-  status: 'pending',
-  token: 'tok_test_01',
+  status: 'pending_review',
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };
@@ -48,7 +47,7 @@ describe('Clean Character Counter Separator Verification', () => {
           isOpen={true}
           onClose={vi.fn()}
           request={mockRequest}
-          onProjectCreated={vi.fn()}
+          onRefresh={vi.fn()}
           initialTab="build"
         />
       </ToastProvider>

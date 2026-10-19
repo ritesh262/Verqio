@@ -221,7 +221,7 @@ export function CustomSelect<T extends string | number = string>({
       ref={menuRef}
       id={menuId}
       role="listbox"
-      aria-label={ariaLabel || label || 'Options'}
+      aria-label={ariaLabel || (typeof label === 'string' ? label : 'Options')}
       className={`ds-custom-select-menu is-${coords.placement} ${menuClassName}`.trim()}
       style={{
         position: 'absolute',
@@ -341,7 +341,7 @@ export function CustomSelect<T extends string | number = string>({
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-controls={menuId}
-        aria-label={ariaLabel || label}
+        aria-label={ariaLabel || (typeof label === 'string' ? label : undefined)}
         disabled={disabled}
         className={`ds-custom-select-trigger ds-select-${size} ${isOpen ? 'is-open' : ''} ${triggerClassName}`.trim()}
         onClick={() => (isOpen ? closeDropdown() : openDropdown())}

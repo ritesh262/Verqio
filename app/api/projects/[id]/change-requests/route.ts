@@ -43,28 +43,12 @@ export async function POST(
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
 
-    // Check Change Request Limit (10 per project for Free Plan, unlimited for Pro)
-    const { data: changeRequests, error: countError } = await supabase
-      .from('change_requests')
-      .select('id')
-      .eq('project_id', projectId);
-
-    if (countError) {
-      return NextResponse.json({ error: 'Failed to check change request limits' }, { status: 500 });
-    }
-
-    const { data: subscription } = await supabase
-      .from('subscriptions')
-      .select('plan, status')
-      .eq('user_id', user.id)
-      .single();
-
-    const plan = subscription?.status === 'active' ? subscription.plan : 'free';
-    const limitCheck = checkChangeRequestLimit((changeRequests || []).length, plan);
+    // Check Change Request Limit
+    const limitCheck = await checkChangeRequestLimit(supabase, user.id, projectId);
 
     if (!limitCheck.allowed) {
       return NextResponse.json(
-        { error: limitCheck.error || 'Change request limit reached.' },
+        { error: limitCheck.message || 'Change request limit reached.' },
         { status: 403 }
       );
     }

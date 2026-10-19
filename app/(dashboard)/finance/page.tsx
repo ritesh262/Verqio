@@ -105,13 +105,11 @@ export default function FinancePage({
   const { formatPrice, currencyConfig } = useCurrency();
   const supabase = createClient();
 
-  const [loading, setLoading] = useState(
-    initialExpenses.length === 0 && initialProjects.length === 0 && initialPayments.length === 0
-  );
+  const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [portfolio, setPortfolio] = useState<PortfolioFinancials>(() =>
     calculatePortfolioFinancials(
-      initialProjects.map((p) => ({ price: p.price, change_requests: p.change_requests })),
+      initialProjects.map((p) => ({ price: p.original_value, change_requests: p.change_requests })),
       initialPayments,
       initialExpenses
     )
@@ -159,7 +157,7 @@ export default function FinancePage({
     received_amount: '',
     date: getTodayLocalDate(),
     description: 'Milestone / Project Payment',
-    status: 'received' as const,
+    status: 'received' as PaymentItem['status'],
     notes: '',
   });
 
@@ -558,7 +556,7 @@ export default function FinancePage({
   const computedProjectFinances = useMemo(() => {
     return projects.map((p) => {
       const crs = Array.isArray(p.change_requests) ? p.change_requests : [];
-      const financials = calculateProjectFinancials(p.price !== undefined ? p.price : p.original_value, crs);
+      const financials = calculateProjectFinancials(p.original_value, crs);
 
       // Filter payments specific to this project
       const projPayments = payments.filter((pay) => pay && pay.project_id === p.id);
@@ -598,7 +596,7 @@ export default function FinancePage({
   const computedPortfolio = useMemo(() => {
     return calculatePortfolioFinancials(
       projects.map((p) => ({
-        price: p.price !== undefined ? p.price : p.original_value,
+        price: p.original_value,
         change_requests: p.change_requests,
       })),
       payments,
@@ -1345,7 +1343,7 @@ export default function FinancePage({
                             <span className="fin-value-pill emerald">
                               {formatPrice(pay.amount)}
                             </span>
-                            {pay.status === 'partial' && pay.received_amount !== undefined && (
+                            {pay.status === 'partial' && pay.received_amount != null && (
                               <span
                                 className="fin-payment-partial-sub"
                                 title={`Collected: ${formatPrice(pay.received_amount)} / Due: ${formatPrice(pay.amount)}`}

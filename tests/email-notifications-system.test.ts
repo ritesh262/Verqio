@@ -242,9 +242,9 @@ describe('VERQIO — Server-Side Email Notifications System', () => {
         to: 'sarah.connor@cyberdyne.com',
         subject: expect.stringContaining('Quote for Change Request #003'),
         html: expect.stringContaining('+$450'),
-        html: expect.stringContaining('/scope/sc_secret_token_123?tab=changes'),
       })
     );
+    expect(mockResendSend.mock.calls[0][0].html).toContain('/scope/sc_secret_token_123?tab=changes');
   });
 
   it('7. Freelancer receives approved change request email with financial impact', async () => {
