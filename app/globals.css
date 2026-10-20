@@ -241,6 +241,12 @@ body {
   color-scheme: dark;
 }
 
+#app-viewport {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 /* ========================================================================== */
 /* GLOBAL DARK NATIVE CONTROLS (SELECTS, DATE PICKERS, OPTIONS)               */
 /* ========================================================================== */

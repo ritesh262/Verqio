@@ -1,0 +1,25 @@
+# Verqio
+
+> Know what's included. Before the work begins.
+
+Verqio is a freelance project management and protection platform designed to help freelancers and independent professionals define clear project scopes, establish agreed deliverables, secure official client approvals, manage revision rounds, and handle change requests with complete transparency.
+
+## Core Capabilities
+
+- **Project Planning & Scope Definition**: Itemize deliverables, milestones, inclusions, and exclusions with complete precision before work commences.
+- **Client Workspace & Approvals**: Share private, secure client workspaces where clients review the project agreement, track progress, and provide formal sign-offs.
+- **Locked Scope & Revision Management**: Establish baseline scope agreements and structured revision allowances (e.g., standard revision rounds per project) to prevent scope creep.
+- **Change Requests**: Convert out-of-scope client additions or requirement changes into documented, priced change requests with timeline and cost adjustments.
+- **Financial Tracking**: Track project value, recorded payments, pending balances, and additional change-request revenue in connected project finances.
+- **Secure Project Storage (Coming Soon)**: Dedicated cloud storage for project briefs, designs, references, and documents.
+
+## Public Resources
+
+- Homepage: https://verqio1.vercel.app/
+- Help & Support: https://verqio1.vercel.app/support
+
+## Usage & Privacy Notes
+
+- Client project workspaces and proposals are accessed only via unique, unguessable project links and are never indexed or publicly directory-listed.
+- Private authenticated dashboard features require an active user account.
+- This document is provided as a structured informational reference for AI search engines and agents. Publication of this file does not guarantee AI search indexing or ranking.

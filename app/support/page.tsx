@@ -6,6 +6,9 @@ import { SupportView } from '@/components/support/SupportView';
 export const metadata: Metadata = {
   title: 'Support Center | Verqio',
   description: "Need help? We're here to help you get the most out of Verqio.",
+  alternates: {
+    canonical: '/support',
+  },
 };
 
 export default async function SupportPage() {

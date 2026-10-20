@@ -27,7 +27,19 @@ export const metadata: Metadata = {
     template: '%s | Verqio',
   },
   description:
-    'Verqio is a freelance project management and protection platform. Define your deliverables, get client approval, and manage changes seamlessly.',
+    'Verqio is a freelance project management and protection platform. Define deliverables, get client approvals, manage change requests, and protect project scope.',
+  keywords: [
+    'freelance project management',
+    'client approvals',
+    'revision management',
+    'change requests',
+    'project clarity',
+    'scope management',
+    'freelance scope protection',
+    'client workspace',
+    'deliverable tracking',
+    'freelance contracts',
+  ],
   metadataBase: new URL(getBaseUrlFromRequest()),
   icons: {
     icon: [
@@ -106,7 +118,7 @@ export default async function RootLayout({
           <CurrencyProvider>
             <NotificationProvider userId={user?.id}>
               <Header user={user} />
-              <main id="app-viewport" style={{ flex: 1 }}>
+              <main id="app-viewport">
                 {children}
               </main>
             </NotificationProvider>
