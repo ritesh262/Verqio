@@ -90,21 +90,56 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
     }
 
-    const rawBody = await req.json();
-    // Normalize empty project_id string to null before validation
-    if (rawBody && rawBody.project_id === '') {
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== 'object') {
+      return NextResponse.json({ error: 'Invalid expense data' }, { status: 400 });
+    }
+
+    // Normalize empty or whitespace-only project_id string to null before validation
+    if (typeof rawBody.project_id === 'string' && rawBody.project_id.trim() === '') {
       rawBody.project_id = null;
     }
 
     const validation = createExpenseSchema.safeParse(rawBody);
 
     if (!validation.success) {
-      const errorMsg =
-        validation.error.issues?.[0]?.message ||
-        (validation.error as any)?.errors?.[0]?.message ||
-        'Invalid expense data';
-      console.warn('[Finance Expenses POST] Validation error:', errorMsg);
-      return NextResponse.json({ error: errorMsg }, { status: 400 });
+      const firstIssue = validation.error.issues?.[0];
+      const field = firstIssue?.path?.[0] as string | undefined;
+
+      let errorMsg = firstIssue?.message || 'Invalid expense data';
+
+      // Fallback for raw schema messages
+      if (
+        !errorMsg ||
+        errorMsg.startsWith('Expected ') ||
+        errorMsg.startsWith('Invalid input:') ||
+        errorMsg.includes('received null') ||
+        errorMsg.includes('received undefined')
+      ) {
+        if (field === 'description') {
+          errorMsg = 'Please enter an expense description';
+        } else if (field === 'category') {
+          errorMsg = 'Category is required';
+        } else if (field === 'amount') {
+          errorMsg = 'Please enter a valid expense amount greater than 0';
+        } else if (field === 'date') {
+          errorMsg = 'Date is required and must be in YYYY-MM-DD format';
+        } else if (field === 'project_id') {
+          errorMsg = 'Invalid project ID';
+        } else if (field === 'notes') {
+          errorMsg = 'Notes must be a valid text string';
+        } else {
+          errorMsg = 'Invalid expense data';
+        }
+      }
+
+      console.warn('[Finance Expenses POST] Validation failure:', {
+        field,
+        code: firstIssue?.code,
+        message: firstIssue?.message,
+      });
+
+      return NextResponse.json({ error: errorMsg, field }, { status: 400 });
     }
 
     const { description, category, amount, date, project_id, notes } = validation.data;

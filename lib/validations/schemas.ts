@@ -139,15 +139,37 @@ export const EXPENSE_CATEGORIES = [
   'Other',
 ] as const;
 
-export const expenseCategorySchema = z.string().trim().min(1, 'Category is required').max(50, 'Category cannot exceed 50 characters');
+export const expenseCategorySchema = z.string({ message: 'Category is required' }).trim().min(1, 'Category is required').max(50, 'Category cannot exceed 50 characters');
 
 export const createExpenseSchema = z.object({
-  description: z.string().trim().min(1, 'Description is required').max(100, 'Description cannot exceed 100 characters'),
-  category: z.string().trim().min(1, 'Category is required').max(50, 'Category cannot exceed 50 characters'),
-  amount: z.coerce.number().positive('Amount must be greater than 0').max(1000000, 'Amount exceeds limit'),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format').default(() => new Date().toISOString().split('T')[0]),
-  project_id: z.union([z.string().uuid('Invalid project ID'), z.literal(''), z.null()]).optional().transform((val) => (val === '' || val === undefined ? null : val)),
-  notes: z.string().trim().max(500, 'Notes cannot exceed 500 characters').optional().default(''),
+  description: z
+    .string({ message: 'Description is required' })
+    .trim()
+    .min(1, 'Description is required')
+    .max(100, 'Description cannot exceed 100 characters'),
+  category: z
+    .string({ message: 'Category is required' })
+    .trim()
+    .min(1, 'Category is required')
+    .max(50, 'Category cannot exceed 50 characters'),
+  amount: z.coerce
+    .number({ message: 'Please enter a valid expense amount greater than 0' })
+    .positive('Amount must be greater than 0')
+    .max(1000000, 'Amount exceeds limit'),
+  date: z
+    .string({ message: 'Date is required and must be in YYYY-MM-DD format' })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format')
+    .default(() => new Date().toISOString().split('T')[0]),
+  project_id: z
+    .union([z.string().uuid('Invalid project ID'), z.literal(''), z.null()])
+    .optional()
+    .transform((val) => (val === '' || val === undefined ? null : val)),
+  notes: z
+    .string({ message: 'Notes must be a string' })
+    .trim()
+    .max(500, 'Notes cannot exceed 500 characters')
+    .nullish()
+    .transform((val) => (val == null ? '' : val.trim())),
 });
 
 // 13. Project Payment Schema
@@ -161,7 +183,12 @@ export const createPaymentSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format').default(() => new Date().toISOString().split('T')[0]),
   description: z.string().trim().min(1, 'Description is required').max(100, 'Description cannot exceed 100 characters').default('Project Payment'),
   status: paymentStatusSchema.default('received'),
-  notes: z.string().trim().max(500, 'Notes cannot exceed 500 characters').optional().default(''),
+  notes: z
+    .string({ message: 'Notes must be a string' })
+    .trim()
+    .max(500, 'Notes cannot exceed 500 characters')
+    .nullish()
+    .transform((val) => (val == null ? '' : val.trim())),
 });
 
 export const updatePaymentSchema = z.object({
@@ -170,7 +197,12 @@ export const updatePaymentSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   description: z.string().trim().min(1).max(100, 'Description cannot exceed 100 characters').optional(),
   status: paymentStatusSchema.optional(),
-  notes: z.string().trim().max(500, 'Notes cannot exceed 500 characters').optional(),
+  notes: z
+    .string({ message: 'Notes must be a string' })
+    .trim()
+    .max(500, 'Notes cannot exceed 500 characters')
+    .nullish()
+    .transform((val) => (val == null ? '' : val.trim())),
 });
 
 // 14. Project Request Schemas

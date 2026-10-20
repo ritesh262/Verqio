@@ -362,7 +362,7 @@ export default function FinancePage({
         date: paymentForm.date || getTodayLocalDate(),
         description: paymentForm.description.trim(),
         status: paymentForm.status,
-        notes: (paymentForm.notes || '').trim() || null,
+        notes: (paymentForm.notes || '').trim(),
       };
 
       if (paymentForm.status === 'partial') {
@@ -478,7 +478,7 @@ export default function FinancePage({
           amount: numAmount,
           date: expenseForm.date || getTodayLocalDate(),
           project_id: expenseForm.project_id ? expenseForm.project_id : null,
-          notes: (expenseForm.notes || '').trim() || null,
+          notes: (expenseForm.notes || '').trim(),
         }),
       });
 
